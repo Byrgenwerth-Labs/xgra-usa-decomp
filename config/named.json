@@ -46,5 +46,26 @@
     "include": [
       "named/sony/include/12"
     ]
+  },
+  {
+    "files": [
+      "named/sony/libkernl/execps2.c",
+      "named/sony/libkernl/filestub.c",
+      "named/sony/libkernl/initsys.c",
+      "named/sony/libkernl/intr.c",
+      "named/sony/libkernl/iopreset.c",
+      "named/sony/libkernl/loadfile.c",
+      "named/sony/libkernl/sifcmd.c",
+      "named/sony/libkernl/tlbfunc.c",
+      "named/sony/libkernl/tty.c",
+      "named/sony/libusbkb/libusbkb_2.c"
+    ],
+    "cpp": "ee-gcc2.9-991111/bin/ee-gcc",
+    "cc1": "ee-gcc2.9-991111/lib/gcc-lib/ee/2.9-ee-991111/cc1",
+    "as": "ee-gcc2.9-991111/ee/bin/as",
+    "cflags": "-O2 -G0",
+    "include": [
+      "named/sony/include/13"
+    ]
   }
 ]
