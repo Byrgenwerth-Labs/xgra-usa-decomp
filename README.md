@@ -112,13 +112,13 @@ The map and the figures count the code that this project decompiles: 1,050,044 o
 
 | What | Functions | Bytes | |
 |---|---|---|---|
-| Libraries that come with the tools: Sony's, the C library, GCC's | 880 | 168,456 | part of every PS2 game |
+| Libraries that come with the tools: Sony's, the C library, GCC's | 750 | 134,096 | part of every PS2 game |
 | Logitech's library for steering wheels | 30 | 7,500 | Logitech's |
 | Without a name: the space between functions, and small pieces of the libraries |  | 7,040 |  |
 
 The programs for the vector units, 51,328 bytes, are here: 1 file in [`vu/`](vu), in the language of Sony's assembler. `python tools/vu.py check orig/SLUS_206.32.elf vu` compares them with the original, and all are identical. The figures don't count them.
 
-More of the program's code is in [`named/`](named), compared by the functions' names alone, because it has no debug info or isn't the studio's: zlib 1.1.3, and `Spline.cpp` and `Bezier.cpp` of `Libraries/MATHS`. All 49 functions, 18,188 bytes, match, with everything they refer to: `python tools/named.py` compiles and compares them, and [`config/named.csv`](config/named.csv) lists them. The figures don't count them. zlib is other people's work under its own licence, which stands in its files.
+More of the program's code is in [`named/`](named), compared by the functions' names alone, because it has no debug info or isn't the studio's: part of Sony's libraries, zlib 1.1.3, and `Spline.cpp` and `Bezier.cpp` of `Libraries/MATHS`. Of its 179 functions 138 match (36,908 bytes), with everything they refer to; 41 still differ. `python tools/named.py` compiles and compares them, and [`config/named.csv`](config/named.csv) lists each with its state. These are first versions; the names of types, members, parameters and of some files are ours. The figures don't count them. zlib is other people's work under its own licence, which stands in its files.
 
 [`config/left_out.csv`](config/left_out.csv) names every function of it.
 
@@ -131,7 +131,7 @@ More of the program's code is in [`named/`](named), compared by the functions' n
 `src/` is the original's `X:/Dev/`: `XG4/CODE/main/src/cycle.c`, `Libraries/MATHS/inc/vecmat.h`. The files keep the spelling of the debug info. An inline function of a header stands once, in its header; the debug info tells which
 instructions came from which of its lines, and `config/inlines.csv` has the result.
 
-**In `named/`:** zlib and the two C++ files of MATHS (`Spline.cpp`, `Bezier.cpp`). Sony's, Logitech's and the C library have no debug info and are left out. `tools/game.h` and the top of `tools/stabs.py` decide this.
+**In `named/`:** zlib and the two C++ files of MATHS (`Spline.cpp`, `Bezier.cpp`). Sony's, Logitech's and the C library have no debug info; part of Sony's is in `named/`, the rest is left out. `tools/game.h` and the top of `tools/stabs.py` decide this.
 
 </details>
 <details>

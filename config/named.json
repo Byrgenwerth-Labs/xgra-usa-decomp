@@ -21,5 +21,30 @@
     "include": [
       "named/zlib/include"
     ]
+  },
+  {
+    "files": [
+      "named/sony/crt0/crt0.c",
+      "named/sony/libcdvd/cdstm.c",
+      "named/sony/libcdvd/cdvd.c",
+      "named/sony/libdma/libdma.c",
+      "named/sony/libgraph/libgraph.c",
+      "named/sony/libmc/libmc.c",
+      "named/sony/libmpeg/demux.c",
+      "named/sony/libmpeg/mpeg.c",
+      "named/sony/libpad/libpad.c",
+      "named/sony/libsdr/sdr_main.c",
+      "named/sony/libsn/libsn.c",
+      "named/sony/libusbkb/libusbkb.c",
+      "named/sony/libvu0/vu0.c",
+      "named/sony/mpegstr/vibuf.c"
+    ],
+    "cpp": "ee-gcc2.9-991111/bin/ee-gcc",
+    "cc1": "ee-gcc2.9-991111/lib/gcc-lib/ee/2.9-ee-991111/cc1",
+    "as": "ee-gcc2.9-991111/ee/bin/as",
+    "cflags": "-O2 -G0",
+    "include": [
+      "named/sony/include/12"
+    ]
   }
 ]
