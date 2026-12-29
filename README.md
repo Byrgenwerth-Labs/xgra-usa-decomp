@@ -104,6 +104,23 @@ the same static variables. It must also pass the [match] rules (`rules`); until 
 
 </details>
 <details>
+<summary><b>What is missing</b></summary>
+
+The map and the figures count the code that this project decompiles: 1,050,044 of the 1,302,556 bytes of code in the executable (81%). The rest isn't here:
+
+| What | Functions | Bytes | |
+|---|---|---|---|
+| **The studio's own:** `Spline.cpp` and `Bezier.cpp` of `Libraries/MATHS` | 20 | 5,772 | **not decompiled**; the only C++ files |
+| Libraries that come with the tools: Sony's, the C library, GCC's | 880 | 168,456 | part of every PS2 game |
+| zlib | 29 | 12,416 | public source |
+| Logitech's library for steering wheels | 30 | 7,500 | Logitech's |
+| Programs for the vector units |  | 51,328 | **not decompiled**; not C |
+| Without a name: the space between functions, and small pieces of the libraries |  | 7,040 |  |
+
+[`config/left_out.csv`](config/left_out.csv) names every function of it.
+
+</details>
+<details>
 <summary><b>Which files</b></summary>
 
 `src/` is the original's `X:/Dev/`: `XG4/CODE/main/src/cycle.c`, `Libraries/MATHS/inc/vecmat.h`. The files keep the spelling of the debug info. An inline function of a header stands once, in its header; the debug info tells which
