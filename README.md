@@ -1,18 +1,48 @@
-# XGRA: Extreme G Racing Association decompilation (USA)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.svg">
+  <img src="docs/readme/banner-light.svg" alt="XGRA. USA. The same race, run faster. With the share of its functions and code matched so far." width="100%">
+</picture>
+
+<div align="center">
+
+*A byte-matching decompilation of XGRA: Extreme G Racing Association (USA)*<br>
+*(PlayStation 2): C that the original compiler turns back*<br>
+*into the game's own instructions, function by function.*
+
+</div>
+
+<div align="center">
+
+<sub>[status](docs/status.svg) &nbsp;·&nbsp; [what the code revealed](NOTES.md) &nbsp;·&nbsp; [which C gives which code](docs/idioms.md) &nbsp;·&nbsp; [the source rules](AGENTS.md)</sub>
+
+</div>
+
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/heading-how-it-works-dark.svg">
+  <img src="docs/readme/heading-how-it-works-light.svg" alt="How it works" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/how-it-works-dark.svg">
+  <img src="docs/readme/how-it-works-light.svg" alt="The source in src/ is compiled again with the original compiler and options, and compared with the original, function by function." width="100%">
+</picture>
 
 A byte-matching decompilation of **XGRA: Extreme G Racing Association (USA)**, PlayStation 2, SLUS-20632. Its executable has the debug info, so types, names, source files and lines are the originals. It is optimised.
-A prototype of September 2002, built without optimisation, has a decompilation of its own (https://github.com/lemiur/xgra-prototype-decomp), and this one started from that source.
+A prototype of September 2002, built without optimisation, has a decompilation of its own (https://github.com/Byrgenwerth-Labs/xgra-prototype-decomp), and this one started from that source.
 
 **Progress: 2,541 of 2,547 functions** of the game's own code compile to the original's bytes, 98.84% of 1,050,044 bytes, and 118 of the 124 files are complete, constants included.
 Six functions are missing, one in each of the other files: `notes/open/` has the best version of each, with what differs.
 
 NOTES.md says what differs from the prototype, how the compiler was found, which odd forms the source has and why, and what is still open.
 
-No executable, picture, sound or other file of the game is in this repository, and neither is a compiler. You need your own copy of the game. One source file, XG4FONTS.c, was nothing but the game's fonts as numbers (90,760 bytes):
-they aren't here either, and step 3 of the setup takes them from your executable. The texts that stand in the code are here, because the source doesn't match without them. They belong to their owners.
-This is an unofficial project, not connected with the game's developer or publishers.
+<a id="setup"></a>
 
-## Setup
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/heading-setup-dark.svg">
+  <img src="docs/readme/heading-setup-light.svg" alt="Setup" width="100%">
+</picture>
 
 1. Put the release's executable in `orig/` as `SLUS_206.32.elf` (12,104,796 bytes). SHA-1: `e442b3063ad9dd5515d1071204e0ba4ff14ab7d4`
 2. Get `ee-gcc2.95.3-114` and `ee-gcc2.9-991111` from [decompme/compilers](https://github.com/decompme/compilers), each in a folder of its name under `~/ps2-compilers`. For another place, change "compilers" in
@@ -27,7 +57,12 @@ You need Python 3.9 or later. `pip install capstone` adds instruction text to th
 Two tools use the prototype as well, if you have it. `tools/proto.py` reads its source: set `HH_PROTOTYPE` to the folder of a clone of its repository. `near` reads its executable, `orig/SLES_000.00`
 (SHA-1 `d3f700c5545f447dacd966306c179b3d34e660fc`); with that file in place, `extract.py` also writes `config/prototype_locals.csv` anew. Nothing else needs them.
 
-## Working on a function
+<a id="working-on-a-function"></a>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/heading-working-dark.svg">
+  <img src="docs/readme/heading-working-light.svg" alt="Working on a function" width="100%">
+</picture>
 
 ```
 python tools/show.py CycleUpdatePosMat                  # instructions with source lines, inlined functions, variables with registers
@@ -55,14 +90,30 @@ build/bin/rules                                         # check src/ against the
 A function counts as matched when its length and every instruction are identical, every address points at the same function, variable or constant as in the original, and it declares
 the same static variables. It must also pass the [match] rules (`rules`); until then it stands in `notes/open/`, not in `src/`.
 
-## Which files
+<table>
+<tr>
+<td>
+<details>
+<summary><b>The progress map</b></summary>
+
+<img src="docs/status.svg" alt="Progress map" width="780">
+
+<sub>Left: every function in address order; green is matched, yellow-green is open. Right: every source file, sized by its functions, filled from the bottom with its matched share. Grey is assembly in the original, which is counted apart. `python tools/status_chart.py` redraws it from `config/functions.csv` and `notes/open/`.</sub>
+
+<!-- status:figures -->2,541 of 2,547 functions matched (99.76%), 1,037,900 of 1,050,044 bytes (98.84%).
+
+</details>
+<details>
+<summary><b>Which files</b></summary>
 
 `src/` is the original's `X:/Dev/`: `XG4/CODE/main/src/cycle.c`, `Libraries/MATHS/inc/vecmat.h`. The files keep the spelling of the debug info. An inline function of a header stands once, in its header; the debug info tells which
 instructions came from which of its lines, and `config/inlines.csv` has the result.
 
 **Left out:** zlib, which is public source, and the two C++ files of MATHS (`Spline.cpp`, `Bezier.cpp`). Sony's, Logitech's and the C library have no debug info. `tools/game.h` and the top of `tools/stabs.py` decide this.
 
-## Compiler
+</details>
+<details>
+<summary><b>Compiler</b></summary>
 
 | | |
 |---|---|
@@ -73,7 +124,9 @@ instructions came from which of its lines, and `config/inlines.csv` has the resu
 
 NOTES.md has the test of the combinations. There are no workarounds in the compiler.
 
-## Layout
+</details>
+<details>
+<summary><b>Layout</b></summary>
 
 | Path | |
 |---|---|
@@ -91,19 +144,39 @@ NOTES.md has the test of the combinations. There are no workarounds in the compi
 | `NOTES.md` | what is known about the game's source and the compiler, and what is open |
 | `AGENTS.md` | the source rules |
 
-## Is the comparison to be trusted?
+</details>
+<details>
+<summary><b>Is the comparison to be trusted?</b></summary>
 
 `build/bin/mutate` plants a mistake in every matching function and compares again. A round on the finished source (2026-12-25, `mutate -s src -n 1 -r 20261225`) planted 1,761 mistakes. 1,635 of them compiled, and 6 of these still
 matched. All were read, and none is a hole: they compile to the same code (an index inside `sizeof`, the size in a pointer cast twice, two `case`s with equal arms), stand behind a `return`, or change the size of a local array within its
 padding. In another test each of the 23,841 addresses in the matching functions was changed in the original, one at a time. All but 14 were noticed, and in those the other address holds the same value. NOTES.md, "How far the checks can be
 trusted", has the details.
 
-The self-tests of the tools are in [Hard Hitter Tennis](https://github.com/lemiur/hard-hitter-tennis-decomp), where the tools come from.
+The self-tests of the tools are in [Hard Hitter Tennis](https://github.com/Byrgenwerth-Labs/hard-hitter-tennis-decomp), where the tools come from.
 
-## Not done yet
+</details>
+<details>
+<summary><b>Not done yet</b></summary>
 
 - Six functions are open.
 - The game was never run for this project. What the comments say about it comes from reading the code.
 - There is no link step: functions are compared one by one, and no complete executable is built.
 - The names of about 300 locals, of many constants and of about 30 inline functions are ours or the prototype's, because this release's debug info doesn't have them.
 - Several forms of source can give the same optimised code. Where the records suggest another form than ours, `match -l` says so; these notes were not settled one by one.
+
+</details>
+<details>
+<summary><b>Disclaimer</b></summary>
+
+No executable, picture, sound or other file of the game is in this repository, and neither is a compiler. You need your own copy of the game. One source file, XG4FONTS.c, was nothing but the game's fonts as numbers (90,760 bytes):
+they aren't here either, and step 3 of the setup takes them from your executable. The texts that stand in the code are here, because the source doesn't match without them. They belong to their owners.
+This is an unofficial project, not connected with the game's developer or publishers.
+
+Rights holders who have a concern about this repository can write to the e-mail address on
+[the organization's GitHub profile](https://github.com/Byrgenwerth-Labs).
+
+</details>
+</td>
+</tr>
+</table>
