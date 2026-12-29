@@ -1,0 +1,25 @@
+[
+  {
+    "folder": "Libraries/MATHS",
+    "cpp": "ee-gcc2.9-991111/bin/ee-gcc",
+    "cc1": "ee-gcc2.95.3-114/lib/gcc-lib/ee/2.95.3/cc1.exe",
+    "as": "ee-gcc2.95.3-114/lib/gcc-lib/ee/2.95.3/ps2eeas.exe",
+    "cflags": "-O2 -g -G8 -ffast-math -fno-exceptions",
+    "include": [
+      "named/Libraries/MATHS/include",
+      "named/Libraries/MATHS",
+      "include",
+      "src"
+    ]
+  },
+  {
+    "folder": "zlib",
+    "cpp": "ee-gcc2.9-991111/bin/ee-gcc",
+    "cc1": "ee-gcc2.95.3-114/lib/gcc-lib/ee/2.95.3/cc1.exe",
+    "as": "ee-gcc2.95.3-114/lib/gcc-lib/ee/2.95.3/ps2eeas.exe",
+    "cflags": "-O2 -g -G8 -ffast-math -DNO_ERRNO_H",
+    "include": [
+      "named/zlib/include"
+    ]
+  }
+]
