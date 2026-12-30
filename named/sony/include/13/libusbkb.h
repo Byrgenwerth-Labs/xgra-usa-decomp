@@ -3,18 +3,23 @@
 
 #include "ee.h"
 
-/* Public types from the game's types.h. */
+/* libusbkb.h is our header name. Public types from the game's types.h. */
+enum {
+    USBKB_MAX_CONNECT = 127,
+    USBKB_MAX_KEYS = 62
+};
+
 typedef struct {
     int max_connect;
     int now_connect;
-    u_char status[127];
+    u_char status[USBKB_MAX_CONNECT];
 } USBKBINFO_t;
 
 typedef struct {
     u_int led;
     u_int mkey;
     int len;
-    u_short keycode[62];
+    u_short keycode[USBKB_MAX_KEYS];
 } USBKBDATA_t;
 
 /* Constants and RPC command IDs; names are ours. */
@@ -24,6 +29,7 @@ enum {
     USBKB_BIND_DELAY = 0x10000,
     USBKB_OK = 0,
     USBKB_E_INIT = -1,
+    USBKB_E_SYNC_MODE = -11,
     USBKB_E_CALLRPC = -2,
     USBKB_E_NO = -11,
     USBKB_E_MODE = -12,
@@ -75,7 +81,11 @@ enum {
     USBKB_MKEY_SHIFT = 0x22,
     USBKB_LED_NUMLOCK = 0x01,
     USBKB_LED_CAPSLOCK = 0x02,
-    USBKB_KEYPAD_NUM = 21
+    USBKB_KEYPAD_NUM = 21,
+    USBKB_RAW_CODES = 256,
+    USBKB_READ_ERROR = 0xff,
+    USBKB_ROLLOVER = 1,
+    USBKB_LOCATION_SIZE = 7
 };
 
 enum {
@@ -88,6 +98,19 @@ enum {
     USBKB_LEDMODE_MANUAL = 0,
     USBKB_LEDMODE_AUTO1 = 1,
     USBKB_LEDMODE_AUTO2 = 2
+};
+
+/* Our names for byte offsets in the USB keyboard RPC packets. */
+enum {
+    USBKB_DEVICE_NO = 0,
+    USBKB_LED_VALUE = 1,
+    USBKB_INFO_MAX_CONNECT = 0,
+    USBKB_INFO_NOW_CONNECT = 1,
+    USBKB_INFO_STATUS = 2,
+    USBKB_READ_LED = 0,
+    USBKB_READ_LEN = 1,
+    USBKB_READ_MKEY = 2,
+    USBKB_READ_KEYS = 4
 };
 
 /* Internal key-repeat and repeat-ring-buffer state; type and field names are ours (guess). */
@@ -131,29 +154,13 @@ typedef struct {
     u_short code;
 } UsbKbKeypad;
 
-extern UsbKbState USBKB;
-extern sceSifClientData cdUsbKeybd;
-extern u_char SDATA[0x40];
-extern u_char RDATA[0x90];
-extern u_short Keycode_table_101[2][256];
-extern u_short Keycode_table_106[2][256];
-extern u_short Keycode_table_106_KANA[2][256];
+extern u_short Keycode_table_101[2][USBKB_RAW_CODES];
+extern u_short Keycode_table_106[2][USBKB_RAW_CODES];
+extern u_short Keycode_table_106_KANA[2][USBKB_RAW_CODES];
 extern UsbKbKeypad Keypad_table[2][USBKB_KEYPAD_NUM];
 
-void rpccall_end(void *arg);
-int SetResult(void);
-int SetResult_GetInfo(void);
-int SetResult_Read(void);
-int SetResult_GetLocation(void);
-int SetResult_SetLEDStatus(void);
-int SetResult_SetLEDMode(void);
 int vblank_e_handler(int cause);
-int clear_repbuf(int no);
-int push_repbuf(int no, u_short key);
-int pop_repbuf(int no, u_short *key);
-int cnv_keycode(int no, u_char mkey, u_char led, int len, u_short *src, u_short *dst);
 u_short sceUsbKbCnvRawCode(int arrange, u_int mkey, u_int led, u_short rawcode);
-u_short cnv_keypad(u_char led, u_char key);
 int sceUsbKbSetReadMode(int no, int mode);
 int sceUsbKbClearRbuf(u_int no);
 

@@ -1,75 +1,55 @@
 /*
- * File name is ours: src/libkernl/tty.c
+ * tty.c (original name from .mdebug)
  * PlayStation 2 libkernl DECI2 TTY output routine.
  */
 
-#include "ee.h"
-
-#define TTY_WBUF_DATA_SIZE 0x100
-
-/* DECI2 TTY write packet layout; type and field names are ours (guess). */
-typedef struct {
-    sceDeci2Hdr hdr;
-    u_int req;
-    char data[TTY_WBUF_DATA_SIZE];
-} TtyPacket;
-
-/* DECI2 TTY driver state; type and field names are ours (guess). */
-typedef struct {
-    int s;
-    int wsize;
-    int rsize;
-    int writing;
-    TtyPacket *wbuf;
-} TtyInfo;
-
-extern TtyInfo tinfo;
-extern TtyPacket wbuf;
+#include "tty.h"
 
 /* Write up to len bytes to the DECI2 TTY channel, expanding LF to CRLF and polling until sent. */
-int sceTtyWrite(const char *buf, int len)
+int sceTtyWrite(char *buf, int len)
 {
     TtyPacket *pkt;
-    char *p;
+    char *dst;
+    int written = 0;
     int wlen = 0;
-    int n = 0;
+    int result = -1;
 
-    if (tinfo.writing != 0) {
-        return -1;
-    }
+    if (!tinfo.isSending) {
+        DIntr();
+        pkt = UNCACHED(&wbuf);
+        tinfo.isSending = 1;
+        tinfo.wptr = (char *)pkt;
+        dst = pkt->data;
 
-    DIntr();
-    pkt = (TtyPacket *)UNCACHED(&wbuf);
-    tinfo.writing = 1;
-    tinfo.wbuf = pkt;
-    p = pkt->data;
-
-    while (len--) {
-        if (*buf == '\n') {
-            *p++ = '\r';
-            if (++wlen >= TTY_WBUF_DATA_SIZE) {
+        while (len--) {
+            if (*buf == '\n') {
+                *dst++ = '\r';
+                if (++wlen >= TTY_CAPACITY) {
+                    break;
+                }
+            }
+            *dst++ = *buf++;
+            written++;
+            if (++wlen >= TTY_CAPACITY) {
                 break;
             }
         }
-        *p++ = *buf++;
-        n++;
-        if (++wlen >= TTY_WBUF_DATA_SIZE) {
-            break;
+
+        tinfo.wlen = wlen + sizeof(pkt->hdr);
+        pkt->hdr.deci.len = tinfo.wlen;
+        if (sceDeci2ReqSend(tinfo.s, pkt->hdr.deci.dest) < 0) {
+            tinfo.isSending = 0;
+            EIntr();
+            return -1;
         }
-    }
 
-    tinfo.wsize = wlen + sizeof(sceDeci2Hdr) + sizeof(u_int);
-    pkt->hdr.length = tinfo.wsize;
-    if (sceDeci2ReqSend(tinfo.s, pkt->hdr.destination) < 0) {
-        tinfo.writing = 0;
+        /* The DECI2 completion callback clears isSending. */
+        while (tinfo.isSending) {
+            sceDeci2Poll(tinfo.s);
+        }
+
         EIntr();
-        return -1;
+        result = written;
     }
-
-    while (tinfo.writing) {
-        sceDeci2Poll(tinfo.s);
-    }
-
-    EIntr();
-    return n;
+    return result;
 }

@@ -1,32 +1,13 @@
 /*
- * File name is ours: src/libkernl/loadfile.c
+ * eeloadfile.c (original name from .mdebug)
  * PlayStation 2 libkernl SIF IOP module load-from-buffer and stop RPC wrappers.
  */
 
-#include "ee.h"
+#include "loadfile.h"
 
-enum {
-    LF_BUFFER = 6,
-    LF_STOP = 7,
-    LF_LIMIT = 252,
-    LF_MODULE_REPLY = 8,
-    LF_BIND_ERROR = -0x10000,
-    LF_RPC_ERROR = -0x10001,
-    LF_BAD_VERSION = -0x10004
-};
+static _sceLoadFileData _senddata DMA_ALIGN;
+static sceSifClientData cd DMA_ALIGN;
 
-/* SIF loadfile RPC request/reply packet; type and field names are ours (guess). */
-typedef struct {
-    u_int code0;
-    int code1;
-    char data0[LF_LIMIT];
-    char data1[LF_LIMIT];
-} LfSendData;
-
-extern LfSendData _senddata;
-extern sceSifClientData cd;
-
-/* Without a name in this program (gcc2_compiled. at 0x22e458); this one isn't the program's. */
 extern int _lf_bind(void);
 extern int _lf_version(void);
 

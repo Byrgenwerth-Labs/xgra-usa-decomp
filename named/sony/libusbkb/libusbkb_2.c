@@ -1,13 +1,30 @@
 /*
- * File name is ours: src/libusbkb/libusbkb.c
+ * libusbkb.c (original name from .mdebug)
  * PlayStation 2 libusbkb EE client library (sync, result handlers, vblank repeat
  * handler, and repeat ring buffer helpers).
  */
 
 #include "libusbkb.h"
 
+static UsbKbState USBKB DMA_ALIGN;
+static sceSifClientData cdUsbKeybd;
+static u_char SDATA[USBKB_RSIZE_SHORT] DMA_ALIGN;
+static u_char RDATA[USBKB_RSIZE_INFO] DMA_ALIGN;
+
+static int SetResult(void);
+static int SetResult_GetInfo(void);
+static int SetResult_Read(void);
+static int SetResult_GetLocation(void);
+static int SetResult_SetLEDStatus(void);
+static int SetResult_SetLEDMode(void);
+static int clear_repbuf(int no);
+static int push_repbuf(int no, u_short key);
+static int pop_repbuf(int no, u_short *key);
+static int cnv_keycode(int no, u_char mkey, u_char led, int len, u_short *src, u_short *dst);
+static u_short cnv_keypad(u_char led, u_char key);
+
 /* Result handler dispatch table indexed by USBKB.cmd (1..5). */
-int (*RESULT_FUNC[6])(void) = {
+static int (*RESULT_FUNC[USBKB_CMD_SET_LED_MODE + 1])(void) = {
     NULL,
     SetResult_GetInfo,
     SetResult_Read,
@@ -32,18 +49,18 @@ int sceUsbKbSync(int mode, int *result)
         }
         return USBKB_EXEC;
     default:
-        return -11;
+        return USBKB_E_SYNC_MODE;
     }
 }
 
 /* SIF RPC completion callback: signal the library semaphore from interrupt context. */
-void rpccall_end(void *arg)
+static void rpccall_end(void *arg)
 {
     iSignalSema(USBKB.sid);
 }
 
 /* Dispatch the result parser for the completed RPC command and clear pending state. */
-int SetResult(void)
+static int SetResult(void)
 {
     int ret = 0;
 
@@ -56,48 +73,48 @@ int SetResult(void)
 }
 
 /* Unpack the GetInfo RPC reply into the caller's USBKBINFO_t buffer. */
-int SetResult_GetInfo(void)
+static int SetResult_GetInfo(void)
 {
-    USBKBINFO_t *info = (USBKBINFO_t *)USBKB.dst;
+    USBKBINFO_t *info = USBKB.dst;
     u_char *rdata = RDATA;
     int i;
 
-    info->max_connect = rdata[0];
-    info->now_connect = rdata[1];
+    info->max_connect = rdata[USBKB_INFO_MAX_CONNECT];
+    info->now_connect = rdata[USBKB_INFO_NOW_CONNECT];
     for (i = 0; i < info->max_connect; i++) {
-        info->status[i] = rdata[i + 2];
+        info->status[i] = rdata[USBKB_INFO_STATUS + i];
     }
     return USBKB_OK;
 }
 
 /* Unpack the Read RPC reply into USBKBDATA_t, handling packet and repeat input modes. */
-int SetResult_Read(void)
+static int SetResult_Read(void)
 {
     USBKBDATA_t raw;
-    u_short keycode[62];
+    u_short keycode[USBKB_MAX_KEYS];
     u_short rep_key;
     u_char *rdata = RDATA;
-    USBKBDATA_t *data = (USBKBDATA_t *)USBKB.dst;
+    USBKBDATA_t *data = USBKB.dst;
     UsbKbDev *dev = &USBKB.dev[USBKB.no];
     UsbKbRepeat *rep = &dev->rep;
     int i;
     int j;
     int n;
 
-    if (rdata[1] == 0xff) {
+    if (rdata[USBKB_READ_LEN] == USBKB_READ_ERROR) {
         return -1;
     }
 
     if (dev->read_mode == USBKB_RMODE_PACKET) {
-        data->led = rdata[0];
-        data->len = rdata[1];
-        data->mkey = rdata[2];
+        data->led = rdata[USBKB_READ_LED];
+        data->len = rdata[USBKB_READ_LEN];
+        data->mkey = rdata[USBKB_READ_MKEY];
         if (data->len == 0) {
             return USBKB_OK;
         }
         for (i = 0, j = 0; i < data->len; i++) {
-            if (rdata[i + 4] != 0) {
-                data->keycode[j++] = rdata[i + 4];
+            if (rdata[USBKB_READ_KEYS + i] != 0) {
+                data->keycode[j++] = rdata[USBKB_READ_KEYS + i];
             }
         }
         data->len = j;
@@ -138,7 +155,7 @@ int SetResult_Read(void)
         break;
     }
 
-    if (rdata[1] == 0) {
+    if (rdata[USBKB_READ_LEN] == 0) {
         if (pop_repbuf(USBKB.no, &rep_key) == 0) {
             data->len = 1;
             data->keycode[0] = rep_key;
@@ -150,18 +167,18 @@ int SetResult_Read(void)
         return USBKB_OK;
     }
 
-    if (rdata[4] == 1) {
+    if (rdata[USBKB_READ_KEYS] == USBKB_ROLLOVER) {
         rep->state = USBKB_REP_IDLE;
         data->len = 0;
         return USBKB_OK;
     }
 
-    raw.led = rdata[0];
-    raw.len = rdata[1];
-    raw.mkey = rdata[2];
+    raw.led = rdata[USBKB_READ_LED];
+    raw.len = rdata[USBKB_READ_LEN];
+    raw.mkey = rdata[USBKB_READ_MKEY];
     for (i = 0, j = 0; i < raw.len; i++) {
-        if (rdata[i + 4] != 0) {
-            raw.keycode[j++] = rdata[i + 4];
+        if (rdata[USBKB_READ_KEYS + i] != 0) {
+            raw.keycode[j++] = rdata[USBKB_READ_KEYS + i];
         }
     }
     raw.len = j;
@@ -236,40 +253,40 @@ int SetResult_Read(void)
 }
 
 /* Copy the 7-byte USB hub location from the RPC reply if valid (guess: byte 6 status). */
-int SetResult_GetLocation(void)
+static int SetResult_GetLocation(void)
 {
-    u_char *location = (u_char *)USBKB.dst;
+    u_char *location = USBKB.dst;
     u_char *rdata = RDATA;
     int i;
 
-    if (rdata[6] != 0) {
+    if (rdata[USBKB_LOCATION_SIZE - 1] != 0) {
         return -1;
     }
-    for (i = 0; i < 7; i++) {
+    for (i = 0; i < USBKB_LOCATION_SIZE; i++) {
         *location++ = *rdata++;
     }
     return USBKB_OK;
 }
 
 /* Verify that the SetLEDStatus RPC reply echoes the requested LED status byte. */
-int SetResult_SetLEDStatus(void)
+static int SetResult_SetLEDStatus(void)
 {
-    if (RDATA[1] == SDATA[1]) {
+    if (RDATA[USBKB_LED_VALUE] == SDATA[USBKB_LED_VALUE]) {
         return USBKB_OK;
     }
     return -1;
 }
 
 /* Verify that the SetLEDMode RPC reply echoes the requested LED mode byte. */
-int SetResult_SetLEDMode(void)
+static int SetResult_SetLEDMode(void)
 {
-    if (RDATA[1] == SDATA[1]) {
+    if (RDATA[USBKB_LED_VALUE] == SDATA[USBKB_LED_VALUE]) {
         return USBKB_OK;
     }
     return -1;
 }
 
-/* VBlank-end interrupt handler: advance key-repeat counters for active keyboards. */
+/* Advance repeat counters at VBlank end. SYNC and EI are EE assembly. */
 int vblank_e_handler(int cause)
 {
     int i;
@@ -293,7 +310,7 @@ int vblank_e_handler(int cause)
 }
 
 /* Reset the key-repeat counter and ring buffer indices for keyboard no. */
-int clear_repbuf(int no)
+static int clear_repbuf(int no)
 {
     UsbKbRepeat *rep = &USBKB.dev[no].rep;
 
@@ -305,7 +322,7 @@ int clear_repbuf(int no)
 }
 
 /* Push a repeated keycode onto keyboard no's 4-entry repeat ring buffer. */
-int push_repbuf(int no, u_short key)
+static int push_repbuf(int no, u_short key)
 {
     UsbKbRepeat *rep = &USBKB.dev[no].rep;
 
@@ -321,7 +338,7 @@ int push_repbuf(int no, u_short key)
 }
 
 /* Pop the next repeated keycode from keyboard no's 4-entry repeat ring buffer. */
-int pop_repbuf(int no, u_short *key)
+static int pop_repbuf(int no, u_short *key)
 {
     UsbKbRepeat *rep = &USBKB.dev[no].rep;
 
@@ -337,7 +354,7 @@ int pop_repbuf(int no, u_short *key)
 }
 
 /* Convert up to len raw keycodes for keyboard no according to its configured code type. */
-int cnv_keycode(int no, u_char mkey, u_char led, int len, u_short *src, u_short *dst)
+static int cnv_keycode(int no, u_char mkey, u_char led, int len, u_short *src, u_short *dst)
 {
     UsbKbDev *dev = &USBKB.dev[no];
     int i;
@@ -386,7 +403,7 @@ u_short sceUsbKbCnvRawCode(int arrange, u_int mkey, u_int led, u_short rawcode)
     if (rawcode == 0) {
         return 0;
     }
-    if (rawcode >= 0x100) {
+    if (rawcode >= USBKB_RAW_CODES) {
         return rawcode;
     }
 
@@ -399,21 +416,22 @@ u_short sceUsbKbCnvRawCode(int arrange, u_int mkey, u_int led, u_short rawcode)
     }
     if (code >= 'a' && code <= 'z') {
         if (led & USBKB_LED_CAPSLOCK) {
-            code -= 0x20;
+            code -= 'a' - 'A';
         }
     }
     return code;
 }
 
 /* Look up a keypad raw keycode in the NumLock-indexed keypad table and tag it as a keypad key. */
-u_short cnv_keypad(u_char led, u_char key)
+static u_short cnv_keypad(u_char led, u_char key)
 {
     u_short ret = key;
+    u_int numlock = led & USBKB_LED_NUMLOCK;
     u_int i;
 
     for (i = 0; i < USBKB_KEYPAD_NUM; i++) {
-        if (key == Keypad_table[led & USBKB_LED_NUMLOCK][i].raw) {
-            ret = Keypad_table[led & USBKB_LED_NUMLOCK][i].code | USBKB_KEY_KEYPAD;
+        if (key == Keypad_table[numlock][i].raw) {
+            ret = Keypad_table[numlock][i].code | USBKB_KEY_KEYPAD;
             break;
         }
     }
@@ -449,7 +467,7 @@ int sceUsbKbClearRbuf(u_int no)
     if (no >= USBKB.max_connect) {
         return USBKB_E_NO;
     }
-    SDATA[0] = no;
+    SDATA[USBKB_DEVICE_NO] = no;
     WaitSema(USBKB.sid);
     ret = sceSifCallRpc(&cdUsbKeybd, USBKB_CMD_CLEAR_RBUF, SIF_RPC_NOWAIT,
                         SDATA, USBKB_RSIZE_SHORT, RDATA, 0,

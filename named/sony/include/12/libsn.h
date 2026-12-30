@@ -5,4 +5,6 @@
 int snDebugInit(void);
 int snIsDebuggerRunning(void);
 
+extern int __snIsDebuggerRunning;
+
 #endif

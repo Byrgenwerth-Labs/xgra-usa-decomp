@@ -2,15 +2,19 @@
   {
     "files": [
       "named/sony/crt0/crt0.c",
-      "named/sony/libcdvd/cdvd.c",
-      "named/sony/libgraph/libgraph.c",
+      "named/sony/libcdvd/eecdvd.c",
+      "named/sony/libgraph/vu.c",
+      "named/sony/libipu/libipu.c",
       "named/sony/libmc/libmc.c",
+      "named/sony/libmpeg/csc.c",
+      "named/sony/libmpeg/init.c",
+      "named/sony/libmpeg/mpc.c",
       "named/sony/libmpeg/mpeg.c",
+      "named/sony/libmpeg/pack.c",
       "named/sony/libpad/libpad.c",
       "named/sony/libsdr/sdr_main.c",
-      "named/sony/libsn/libsn.c",
-      "named/sony/libvu0/vu0.c",
-      "named/sony/mpegstr/vibuf.c"
+      "named/sony/libsn/debug.c",
+      "named/sony/libvu0/libvu0.c"
     ],
     "cpp": "ee-gcc2.9-991111/bin/ee-gcc",
     "cc1": "ee-gcc2.9-991111/lib/gcc-lib/ee/2.9-ee-991111/cc1",
@@ -34,12 +38,12 @@
   },
   {
     "files": [
-      "named/sony/libkernl/execps2.c",
+      "named/sony/libkernl/diei.c",
+      "named/sony/libkernl/eeloadfile.c",
+      "named/sony/libkernl/exit.c",
       "named/sony/libkernl/filestub.c",
       "named/sony/libkernl/initsys.c",
-      "named/sony/libkernl/intr.c",
       "named/sony/libkernl/iopreset.c",
-      "named/sony/libkernl/loadfile.c",
       "named/sony/libkernl/sifcmd.c",
       "named/sony/libkernl/tlbfunc.c",
       "named/sony/libkernl/tty.c",

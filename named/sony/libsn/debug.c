@@ -1,7 +1,7 @@
-/* SN Systems debugger library stubs. File name is ours. */
+/* SN Systems debugger library stubs. */
 #include "libsn.h"
 
-extern int __snIsDebuggerRunning;
+int __snIsDebuggerRunning = 0;
 
 /* Initializes SN Systems debugger support and returns 1. */
 int snDebugInit(void)

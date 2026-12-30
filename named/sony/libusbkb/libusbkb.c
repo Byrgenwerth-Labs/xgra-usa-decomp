@@ -1,10 +1,10 @@
-/* USB keyboard SIF RPC client (libusbkb). File name is ours. */
+/* USB keyboard SIF RPC client (libusbkb). */
 #include "libusbkb.h"
 
-UsbKbState USBKB DMA_ALIGN;
-sceSifClientData cdUsbKeybd;
-u_char SDATA[16] DMA_ALIGN;
-u_char RDATA[USBKB_RSIZE_INFO] DMA_ALIGN;
+static UsbKbState USBKB DMA_ALIGN;
+static sceSifClientData cdUsbKeybd;
+static u_char SDATA[16] DMA_ALIGN;
+static u_char RDATA[USBKB_RSIZE_INFO] DMA_ALIGN;
 
 /* Binds to the IOP USB keyboard RPC server, allocates per-keyboard state, and registers the VBlank handler. */
 int sceUsbKbInit(int *max_connect)
@@ -15,10 +15,9 @@ int sceUsbKbInit(int *max_connect)
     u_int i;
 
     sceSifInitRpc(0);
-    while (1) {
+    for (;;) {
         if (sceSifBindRpc(&cdUsbKeybd, USBKB_SERVER, 0) < 0) {
-            /* String literal at 0x26e178 is a guess (24-byte aligned slot before CreateSema Error). */
-            printf("libusbkb : bind error\n");
+            printf("libusbkb : bind errr\n");
             return USBKB_E_INIT;
         }
         if (cdUsbKeybd.serve != NULL) {
