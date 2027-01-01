@@ -191,6 +191,12 @@ The self-tests of the tools are in [Hard Hitter Tennis](https://github.com/Byrge
 
 </details>
 <details>
+<summary><b>Licence</b></summary>
+
+The project's own work is dedicated to the public domain under [CC0 1.0](LICENSE). That isn't every file: [LICENSE](LICENSE) names what it doesn't cover, among it code and libraries by others, which keep their own licences (some the GNU General Public License), the pictures of this page, and the game itself.
+
+</details>
+<details>
 <summary><b>Disclaimer</b></summary>
 
 No executable, picture, sound or other file of the game is in this repository, and neither is a compiler. You need your own copy of the game. One source file, XG4FONTS.c, was nothing but the game's fonts as numbers (90,760 bytes):
